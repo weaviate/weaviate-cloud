@@ -10,7 +10,7 @@ import (
 func NewClusterCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "cluster",
-		Short: "Manage Weaviate Cloud clusters",
+		Short: "Manage Weaviate Cloud databases",
 		Args:  errcode.Args(cobra.NoArgs),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Help()

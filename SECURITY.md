@@ -35,7 +35,7 @@ the OAuth flow, the loopback callback listener, the on-disk credential file, and
 that decides which hosts a credential may be sent to.
 
 Out of scope here: vulnerabilities in the Weaviate Cloud service itself, in a provisioned
-Weaviate cluster, or in the console. Report those through <https://console.weaviate.cloud>.
+Weaviate database, or in the console. Report those through <https://console.weaviate.cloud>.
 Reports whose only finding is that the CLI requires read access to a private repository, or
 that a user with root on their own machine can read their own credential file, are not
 vulnerabilities.

@@ -28,7 +28,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 	md := guide.Markdown()
 
 	required := []struct{ name, phrase string }{
-		{"name is auto-generated", "The cluster name is auto-generated when `--name` is omitted."},
+		{"name is auto-generated", "The database name is auto-generated when `--name` is omitted."},
 		{"name is never asked", "Omit `--name`; do not ask the user for a name and do not invent one."},
 
 		{"install brew", "brew install weaviate/tap/weaviate-cloud"},
@@ -88,7 +88,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 
 		{
 			"quota is per user across organisations",
-			"one free cluster per user, counted across every organisation the user belongs to",
+			"one free database per user, counted across every organisation the user belongs to",
 		},
 		{"ask before spending the collection", "without asking the user"},
 		{"cap example rows", "always cap the row count"},
@@ -127,7 +127,7 @@ func TestGuideStatesOnce(t *testing.T) {
 		"error.details.failure_stage",
 		"auth.weaviate.cloud",
 		"api-cloud.weaviate.cloud",
-		"### A suspended cluster",
+		"### A suspended database",
 	}
 	for _, phrase := range once {
 		t.Run(phrase, func(t *testing.T) {
@@ -189,21 +189,21 @@ func TestGuideRejectedPhrases(t *testing.T) {
 
 func TestGuideSuspendedClusterPassage(t *testing.T) {
 	t.Parallel()
-	_, after, found := strings.Cut(guide.Markdown(), "\n### A suspended cluster\n")
+	_, after, found := strings.Cut(guide.Markdown(), "\n### A suspended database\n")
 	if !found {
-		t.Fatal(`guide has no "### A suspended cluster" section`)
+		t.Fatal(`guide has no "### A suspended database" section`)
 	}
 	body, _, _ := strings.Cut(after, "\n#")
 	body = strings.Join(strings.Fields(body), " ")
 
 	for _, phrase := range []string{
-		"still counts toward the one-free-cluster limit",
-		"Never connect to a `SUSPENDED` cluster",
-		"The CLI cannot delete or wake a cluster",
+		"still counts toward the one-free-database limit",
+		"Never connect to a `SUSPENDED` database",
+		"The CLI cannot delete or wake a database",
 		"https://console.weaviate.cloud",
 	} {
 		if !strings.Contains(body, phrase) {
-			t.Errorf("suspended-cluster passage missing %q", phrase)
+			t.Errorf("suspended-database passage missing %q", phrase)
 		}
 	}
 	if strings.ContainsAny(body, "0123456789") {

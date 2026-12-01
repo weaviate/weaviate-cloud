@@ -34,6 +34,11 @@ func TestRenderSkill(t *testing.T) {
 	if !strings.Contains(descLine, "wcloud") {
 		t.Errorf("description does not contain 'wcloud': %q", descLine)
 	}
+	for _, word := range []string{"database", "databases", "cluster", "clusters"} {
+		if !strings.Contains(descLine, word) {
+			t.Errorf("description does not contain %q: %q", word, descLine)
+		}
+	}
 	descValue := strings.TrimPrefix(descLine, "description:")
 	descValue = strings.TrimSpace(strings.Trim(descValue, "\""))
 	if len(descValue) == 0 || len(descValue) > 1024 {

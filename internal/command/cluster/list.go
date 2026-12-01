@@ -13,7 +13,7 @@ import (
 func NewListCmd(f *factory.Factory) *cobra.Command {
 	return &cobra.Command{
 		Use:   "list",
-		Short: "List clusters in your organization",
+		Short: "List databases in your organization",
 		Args:  errcode.Args(cobra.NoArgs),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := cmd.Context()
@@ -23,7 +23,7 @@ func NewListCmd(f *factory.Factory) *cobra.Command {
 			}
 			clusters, err := f.NewAPIClient(token).ListClusters(ctx)
 			if err != nil {
-				return fmt.Errorf("list clusters: %w", err)
+				return fmt.Errorf("list databases: %w", err)
 			}
 			return output.Write(f.IOStreams, f.OutputFormat, clusters, f.NewRequestID(), renderClusterList)
 		},
