@@ -22,7 +22,7 @@ func NewCreateCmd(f *factory.Factory) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "create",
-		Short: "Create a cluster",
+		Short: "Create a database",
 		Args:  errcode.Args(cobra.NoArgs),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if cmd.Flags().Changed("timeout") && !doWait {
@@ -71,11 +71,11 @@ func NewCreateCmd(f *factory.Factory) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&req.Name, "name", "", "Cluster name (default: automatically generated)")
+	cmd.Flags().StringVar(&req.Name, "name", "", "Database name (default: automatically generated)")
 	cmd.Flags().StringVar(&req.Region, "region", "",
 		"Region ID (optional; if omitted, eu-central-1 is used)")
-	cmd.Flags().StringVar(&req.Tier, "tier", "", "Cluster tier (default: free)")
-	cmd.Flags().BoolVarP(&doWait, "wait", "w", false, "Block until the cluster is READY")
+	cmd.Flags().StringVar(&req.Tier, "tier", "", "Database tier (default: free)")
+	cmd.Flags().BoolVarP(&doWait, "wait", "w", false, "Block until the database is READY")
 	cmd.Flags().DurationVar(&timeoutFlag, "timeout", 0,
 		"Maximum time to wait for READY (default: 15m; requires --wait)")
 	return cmd
@@ -87,11 +87,11 @@ func NewCreateCmd(f *factory.Factory) *cobra.Command {
 // from the server, so it passes through untouched.
 func createFailure(idempotencyKey string, cause error) error {
 	if _, coded := errcode.CodeFor(cause); coded {
-		return fmt.Errorf("create cluster: %w", cause)
+		return fmt.Errorf("create database: %w", cause)
 	}
 	return detailedFailure(
 		map[string]any{"idempotency_key": idempotencyKey, "cluster_may_exist": true},
-		"could not confirm whether the cluster was created; run 'wcloud cluster list' before retrying",
-		fmt.Errorf("create cluster: %w", cause),
+		"could not confirm whether the database was created; run 'wcloud database list' before retrying",
+		fmt.Errorf("create database: %w", cause),
 	)
 }

@@ -149,10 +149,10 @@ func TestArgValidationErrors_MapToUsageError(t *testing.T) {
 		name string
 		args []string
 	}{
-		{"cluster status no id", []string{"cluster", "status"}},
-		{"cluster get no id", []string{"cluster", "get"}},
-		{"cluster list extra arg", []string{"cluster", "list", "extra"}},
-		{"cluster create extra arg", []string{"cluster", "create", "extra"}},
+		{"database status no id", []string{"database", "status"}},
+		{"database get no id", []string{"database", "get"}},
+		{"database list extra arg", []string{"database", "list", "extra"}},
+		{"database create extra arg", []string{"database", "create", "extra"}},
 		{"region list extra arg", []string{"region", "list", "extra"}},
 		{"skill install extra arg", []string{"skill", "install", "extra"}},
 		{"profile use no name", []string{"profile", "use"}},
@@ -274,9 +274,11 @@ func TestExplicitHelpRequestStaysOnStdout(t *testing.T) {
 		args []string
 	}{
 		{"root --help", []string{"--help"}},
-		{"group --help", []string{"cluster", "--help"}},
-		{"verb --help", []string{"cluster", "get", "--help"}},
-		{"help subcommand", []string{"help", "cluster"}},
+		{"group --help", []string{"database", "--help"}},
+		{"verb --help", []string{"database", "get", "--help"}},
+		{"help subcommand", []string{"help", "database"}},
+		{"alias group --help", []string{"cluster", "--help"}},
+		{"alias verb --help", []string{"cluster", "get", "--help"}},
 	}
 
 	for _, tc := range cases {
@@ -307,7 +309,8 @@ func groupsWithoutVerb() []struct {
 		args []string
 	}{
 		{"root", nil},
-		{"cluster", []string{"cluster"}},
+		{"database", []string{"database"}},
+		{"cluster alias", []string{"cluster"}},
 		{"auth", []string{"auth"}},
 		{"region", []string{"region"}},
 		{"profile", []string{"profile"}},
@@ -343,5 +346,26 @@ func TestSkillVisibleInHelp(t *testing.T) {
 	}
 	if !strings.Contains(helpText, "guide") {
 		t.Errorf("root help does not list 'guide' command, got:\n%s", helpText)
+	}
+}
+
+func TestClusterAliasResolvesToDatabaseCommand(t *testing.T) {
+	t.Parallel()
+	ios, _, _, _ := iostreams.Test()
+	root := cli.NewRootCmd(testFactory(ios))
+
+	for _, verb := range []string{"list", "create", "get", "status"} {
+		db, _, err := root.Find([]string{"database", verb})
+		if err != nil {
+			t.Fatalf("database %s: %v", verb, err)
+		}
+		cl, _, err := root.Find([]string{"cluster", verb})
+		if err != nil {
+			t.Fatalf("cluster %s: %v", verb, err)
+		}
+		if db != cl || db.Name() != verb || db.Parent().Name() != "database" {
+			t.Errorf("%s: database and cluster must resolve to the same command, got %q and %q",
+				verb, db.CommandPath(), cl.CommandPath())
+		}
 	}
 }

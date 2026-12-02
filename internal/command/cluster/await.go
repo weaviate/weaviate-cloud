@@ -133,8 +133,8 @@ func pollUntilReady(ctx context.Context, cfg pollConfig) (*api.Cluster, error) {
 		if err != nil {
 			renderer.onDone(lastStatus)
 			return nil, waitFailure(cfg.clusterID, provisioningDetails(lastStatus),
-				fmt.Sprintf("cluster %s was created but polling its status failed", cfg.clusterID),
-				fmt.Errorf("get cluster status: %w", err))
+				fmt.Sprintf("database %s was created but polling its status failed", cfg.clusterID),
+				fmt.Errorf("get database status: %w", err))
 		}
 		lastStatus = status
 		renderer.onPoll(status)
@@ -145,15 +145,15 @@ func pollUntilReady(ctx context.Context, cfg pollConfig) (*api.Cluster, error) {
 			if getErr != nil {
 				renderer.onDone(status)
 				return nil, waitFailure(cfg.clusterID, map[string]any{"last_status": string(status)},
-					fmt.Sprintf("cluster %s became READY but fetching it failed", cfg.clusterID),
-					fmt.Errorf("get cluster after ready: %w", getErr))
+					fmt.Sprintf("database %s became READY but fetching it failed", cfg.clusterID),
+					fmt.Errorf("get database after ready: %w", getErr))
 			}
 			renderer.onDone(status)
 			return ready, nil
 		case classTerminal:
 			renderer.onDone(status)
 			return nil, waitFailure(cfg.clusterID, map[string]any{"terminal_status": string(status)},
-				fmt.Sprintf("cluster %s reached terminal status %s", cfg.clusterID, status), nil)
+				fmt.Sprintf("database %s reached terminal status %s", cfg.clusterID, status), nil)
 		case classPolling, classUnrecognized:
 		}
 
@@ -169,11 +169,11 @@ func pollUntilReady(ctx context.Context, cfg pollConfig) (*api.Cluster, error) {
 // is not the same failure as a cluster that stalled in CREATING.
 func timeoutFailure(clusterID string, lastStatus api.ClusterStatus) error {
 	details := provisioningDetails(lastStatus)
-	message := fmt.Sprintf("timed out waiting for cluster %s to become READY", clusterID)
+	message := fmt.Sprintf("timed out waiting for database %s to become READY", clusterID)
 	if lastStatus != "" && classifyStatus(lastStatus) == classUnrecognized {
 		details["unrecognized_status"] = string(lastStatus)
 		message = fmt.Sprintf(
-			"timed out waiting for cluster %s to become READY; its last status %s is not recognized by this wcloud version",
+			"timed out waiting for database %s to become READY; its last status %s is not recognized by this wcloud version",
 			clusterID,
 			lastStatus,
 		)
@@ -183,6 +183,6 @@ func timeoutFailure(clusterID string, lastStatus api.ClusterStatus) error {
 
 func cancelledWaitFailure(clusterID string, lastStatus api.ClusterStatus, cause error) error {
 	return waitFailure(clusterID, provisioningDetails(lastStatus),
-		fmt.Sprintf("stopped waiting for cluster %s before it became READY; it is still provisioning", clusterID),
+		fmt.Sprintf("stopped waiting for database %s before it became READY; it is still provisioning", clusterID),
 		cause)
 }

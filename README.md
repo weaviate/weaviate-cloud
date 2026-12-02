@@ -2,7 +2,7 @@
 
 The Weaviate Cloud CLI: agent-first provisioning for [Weaviate Cloud](https://console.weaviate.cloud).
 
-`wcloud` creates and inspects Weaviate Cloud clusters from a terminal or from a coding agent.
+`wcloud` creates and inspects Weaviate Cloud databases from a terminal or from a coding agent.
 Every command that returns a result emits a stable JSON envelope on stdout, so an agent can
 parse it without screen-scraping, and prints human-readable text when you run it yourself. The
 exceptions are `wcloud guide`, which always prints raw Markdown and ignores `--output`, and
@@ -20,7 +20,7 @@ between v0.1 releases.
 
 ### Build from source
 
-Requires **Go 1.26.9 or newer** (the floor is set in `go.mod`).
+Requires **Go 1.26.11 or newer** (the floor is set in `go.mod`).
 
 ```
 git clone https://github.com/weaviate/weaviate-cloud
@@ -88,16 +88,16 @@ Expected output: `Verified OK`
 ```
 wcloud auth login                       # sign in through the browser
 wcloud region list                      # pick a region
-wcloud cluster create --wait            # create a cluster and wait for it
+wcloud database create --wait           # create a database and wait for it
 ```
 
-`cluster create --wait` blocks until the cluster is ready (up to 15 minutes by default) and
-prints the cluster details together with a **one-time API key**. That key is shown once and is
+`database create --wait` blocks until the database is ready (up to 15 minutes by default) and
+prints the database details together with a **one-time API key**. That key is shown once and is
 stored nowhere by the CLI, so capture it there and then. Without `--wait`, poll
-`wcloud cluster status <id>` until it reports `READY`, then run `wcloud cluster get <id>` for
+`wcloud database status <id>` until it reports `READY`, then run `wcloud database get <id>` for
 the key.
 
-The free tier allows one cluster per account and one collection per cluster.
+The free tier allows one database per account and one collection per database.
 
 ## Authentication
 
@@ -105,7 +105,7 @@ The free tier allows one cluster per account and one collection per cluster.
 variable.
 
 ```
-wcloud auth login     # OAuth 2.0 authorization code + PKCE, 127.0.0.1 loopback redirect
+wcloud auth login                       # OAuth 2.0 authorization code + PKCE, 127.0.0.1 loopback redirect
 wcloud auth whoami    # show the current identity
 wcloud auth logout    # revoke and forget the local credentials
 ```
@@ -124,16 +124,17 @@ Credentials are cached on disk with `0600` permissions.
 | `wcloud auth login` | Sign in through the browser and cache credentials |
 | `wcloud auth logout` | Revoke and forget the cached credentials |
 | `wcloud auth whoami` | Show the identity behind the current session |
-| `wcloud cluster create` | Create a cluster (`--name`, `--region`, `--tier`, `--wait`, `--timeout`) |
-| `wcloud cluster list` | List the clusters in your organisation |
-| `wcloud cluster get <id>` | Fetch one cluster, including the one-time API key on first read |
-| `wcloud cluster status <id>` | Fetch a cluster's lifecycle status |
+| `wcloud database create` | Create a database (`--name`, `--region`, `--tier`, `--wait`, `--timeout`) |
+| `wcloud database list` | List the databases in your organisation |
+| `wcloud database get <id>` | Fetch one database, including the one-time API key on first read |
+| `wcloud database status <id>` | Fetch a database's lifecycle status |
 | `wcloud region list` | List available regions |
 | `wcloud skill install` | Install the wcloud agent skill into coding harnesses |
 | `wcloud guide` | Print the full agent guide as Markdown |
 | `wcloud version` | Print version, commit and Go version |
 
 `wcloud login` is an alias for `wcloud auth login`.
+`wcloud cluster` is an alias for `wcloud database`, so existing scripts keep working.
 
 Global flags: `--output {auto,json,text}` (`-o`) and `--verbose` (`-v`). The default, `auto`,
 prints text when a human is likely to be reading (stdout is a terminal, `CI` is unset and
@@ -165,9 +166,9 @@ Copilot CLI and VS Code. `antigravity` writes the Antigravity CLI's folder,
 harness you asked for the file it reads and a one-line hint for loading the skill into a session
 that is already running (JSON: `data.harnesses`; text: one line per harness under the path table).
 
-Once a cluster exists, the guide has the agent hand over the endpoint and the one-time API key,
+Once a database exists, the guide has the agent hand over the endpoint and the one-time API key,
 then offer to install the [`weaviate/agent-skills`](https://github.com/weaviate/agent-skills)
-skill so it can work with your data in the same session. Connecting the cluster's MCP server is
+skill so it can work with your data in the same session. Connecting the database's MCP server is
 offered for later, with a note that most harnesses need a restart for it, and the client
 libraries are the fallback.
 
@@ -193,7 +194,7 @@ libraries are the fallback.
   and, where you can, the failing command re-run with `--verbose -o json`. Redact API keys and
   tokens first.
 - **Security vulnerabilities:** do not open a public issue. See [SECURITY.md](./SECURITY.md).
-- **Account, billing and cluster problems that are not CLI bugs:**
+- **Account, billing and database problems that are not CLI bugs:**
   <https://console.weaviate.cloud>.
 
 ## Contributing

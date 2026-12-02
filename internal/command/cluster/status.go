@@ -12,8 +12,8 @@ import (
 
 func NewStatusCmd(f *factory.Factory) *cobra.Command {
 	return &cobra.Command{
-		Use:   "status <cluster-id>",
-		Short: "Get the lifecycle status of a cluster",
+		Use:   "status <database-id>",
+		Short: "Get the lifecycle status of a database",
 		Args:  errcode.Args(cobra.ExactArgs(1)),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := cmd.Context()
@@ -23,7 +23,7 @@ func NewStatusCmd(f *factory.Factory) *cobra.Command {
 			}
 			status, err := f.NewAPIClient(token).GetClusterStatus(ctx, args[0])
 			if err != nil {
-				return fmt.Errorf("get cluster status: %w", err)
+				return fmt.Errorf("get database status: %w", err)
 			}
 			return output.Write(f.IOStreams, f.OutputFormat, status, f.NewRequestID(), renderClusterStatus)
 		},

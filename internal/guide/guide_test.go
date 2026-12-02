@@ -28,7 +28,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 	md := guide.Markdown()
 
 	required := []struct{ name, phrase string }{
-		{"name is auto-generated", "The cluster name is auto-generated when `--name` is omitted."},
+		{"name is auto-generated", "The database name is auto-generated when `--name` is omitted."},
 		{"name is never asked", "Omit `--name`; do not ask the user for a name and do not invent one."},
 
 		{"install brew", "brew install weaviate/tap/weaviate-cloud"},
@@ -55,7 +55,8 @@ func TestGuideRequiredPhrases(t *testing.T) {
 		{"login escalation", "ask for a person at this machine"},
 		{"login never unattended", "Login is never unattended"},
 
-		{"create command", "wcloud cluster create --wait -o json"},
+		{"create command", "wcloud database create --wait -o json"},
+		{"database id is the cluster_id", "A database's `id` in JSON output is the `cluster_id` in error details."},
 		{"create waits 15 minutes", "waits up to 15 minutes"},
 		{"create takes seconds to minutes", "seconds to minutes"},
 
@@ -69,8 +70,8 @@ func TestGuideRequiredPhrases(t *testing.T) {
 		{"no wider task before the answer", "do none of the user's wider task"},
 		{"continuation question", "Install the Weaviate agent skill so I can work with your data now?"},
 
-		{"poll with status never get", "poll with `wcloud cluster status <id>`, never `get`"},
-		{"list before another attempt", "wcloud cluster list -o json"},
+		{"poll with status never get", "poll with `wcloud database status <id>`, never `get`"},
+		{"list before another attempt", "wcloud database list -o json"},
 		{"cluster id row takes precedence", "the last row applies whatever the exit code"},
 		{"unscoped create row", "or is killed, with no `error.details.cluster_id`"},
 		{"manual poll stops on a terminal status", "if a poll returns `FAILED`, `DELETED`, `EXPIRED` or `SUSPENDED`"},
@@ -88,7 +89,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 
 		{
 			"quota is per user across organisations",
-			"one free cluster per user, counted across every organisation the user belongs to",
+			"one free database per user, counted across every organisation the user belongs to",
 		},
 		{"ask before spending the collection", "without asking the user"},
 		{"cap example rows", "always cap the row count"},
@@ -127,7 +128,7 @@ func TestGuideStatesOnce(t *testing.T) {
 		"error.details.failure_stage",
 		"auth.weaviate.cloud",
 		"api-cloud.weaviate.cloud",
-		"### A suspended cluster",
+		"### A suspended database",
 	}
 	for _, phrase := range once {
 		t.Run(phrase, func(t *testing.T) {
@@ -155,9 +156,10 @@ func TestGuideRejectedPhrases(t *testing.T) {
 		"the command blocks until the oauth callback is received",
 		"it blocks until the callback arrives or the command is cancelled",
 		"the command blocks until cancelled",
-		"wcloud cluster delete",
-		"wcloud cluster unsuspend",
-		"wcloud cluster wake",
+		"wcloud cluster ",
+		"wcloud database delete",
+		"wcloud database unsuspend",
+		"wcloud database wake",
 		"typically takes a few minutes",
 		"/weaviate:quickstart",
 		"idempotency",
@@ -189,21 +191,21 @@ func TestGuideRejectedPhrases(t *testing.T) {
 
 func TestGuideSuspendedClusterPassage(t *testing.T) {
 	t.Parallel()
-	_, after, found := strings.Cut(guide.Markdown(), "\n### A suspended cluster\n")
+	_, after, found := strings.Cut(guide.Markdown(), "\n### A suspended database\n")
 	if !found {
-		t.Fatal(`guide has no "### A suspended cluster" section`)
+		t.Fatal(`guide has no "### A suspended database" section`)
 	}
 	body, _, _ := strings.Cut(after, "\n#")
 	body = strings.Join(strings.Fields(body), " ")
 
 	for _, phrase := range []string{
-		"still counts toward the one-free-cluster limit",
-		"Never connect to a `SUSPENDED` cluster",
-		"The CLI cannot delete or wake a cluster",
+		"still counts toward the one-free-database limit",
+		"Never connect to a `SUSPENDED` database",
+		"The CLI cannot delete or wake a database",
 		"https://console.weaviate.cloud",
 	} {
 		if !strings.Contains(body, phrase) {
-			t.Errorf("suspended-cluster passage missing %q", phrase)
+			t.Errorf("suspended-database passage missing %q", phrase)
 		}
 	}
 	if strings.ContainsAny(body, "0123456789") {

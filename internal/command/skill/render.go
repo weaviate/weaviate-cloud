@@ -10,8 +10,8 @@ const (
 	skillName = "wcloud"
 	// skillDescription is the razor-sharp trigger string surfaced to agents.
 	// It names the exact conditions under which the skill should activate.
-	skillDescription = "Provision, list, inspect, and manage Weaviate Cloud clusters with the wcloud CLI. " +
-		"Use when the user wants to create, list, get status of, or consume a Weaviate Cloud cluster, " +
+	skillDescription = "Provision, list, inspect, and manage Weaviate Cloud databases (also called clusters) with the wcloud CLI. " +
+		"Use when the user wants to create, list, get status of, or consume a Weaviate Cloud database or cluster, " +
 		"authenticate to Weaviate Cloud, or drive wcloud from an agent."
 )
 

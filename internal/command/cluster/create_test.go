@@ -42,7 +42,7 @@ func TestClusterCreateWait(t *testing.T) {
 			APIKey: &api.KeyInfo{Value: "secret-key"},
 		}, nil).Times(1)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "--wait"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "--wait"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	env := cmdtest.DecodeEnvelope(t, stdout)
@@ -70,7 +70,7 @@ func TestClusterCreateWaitFailed(t *testing.T) {
 		GetClusterStatus(mock.Anything, "cid-2").
 		Return(api.StatusFailed, nil).Once()
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--wait")
+	err := cmdtest.Run(t, f, "database", "create", "--wait")
 	if err == nil {
 		t.Fatal("expected error on FAILED status")
 	}
@@ -107,7 +107,7 @@ func TestClusterCreateWaitTimeout(t *testing.T) {
 		GetClusterStatus(mock.Anything, "cid-3").
 		Return(api.StatusCreating, nil).Once()
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--wait", "--timeout", "1ms")
+	err := cmdtest.Run(t, f, "database", "create", "--wait", "--timeout", "1ms")
 	if err == nil {
 		t.Fatal("expected timeout error")
 	}
@@ -153,7 +153,7 @@ func TestClusterCreateWaitHonorsTimeoutFlag(t *testing.T) {
 		CreateCluster(mock.Anything, mock.Anything, mock.Anything).
 		Return(&api.Cluster{ID: "cid-timeout-flag"}, nil)
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--wait", "--timeout", "500ms")
+	err := cmdtest.Run(t, f, "database", "create", "--wait", "--timeout", "500ms")
 	if err == nil {
 		t.Fatal("expected --timeout=500ms to expire before the first poll")
 	}
@@ -170,7 +170,7 @@ func TestClusterCreateWaitHonorsTimeoutFlag(t *testing.T) {
 func TestClusterCreateNotAuthenticated(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, false)
 
-	err := cmdtest.Run(t, f, "cluster", "create")
+	err := cmdtest.Run(t, f, "database", "create")
 	var e *errcode.Error
 	if !errors.As(err, &e) || e.Code != errcode.CodeAuthRequired {
 		t.Fatalf("err = %v, want CodeAuthRequired — create provisions billable infrastructure", err)
@@ -192,7 +192,7 @@ func TestClusterCreateUnconfirmedOutcomeReportsIdempotencyKey(t *testing.T) {
 		}).
 		Return(nil, errors.New(`transport: Post "https://example.com/v1/clusters": context deadline exceeded`))
 
-	err := cmdtest.Run(t, f, "cluster", "create")
+	err := cmdtest.Run(t, f, "database", "create")
 	if err == nil {
 		t.Fatal("expected the transport failure to propagate")
 	}
@@ -210,8 +210,8 @@ func TestClusterCreateUnconfirmedOutcomeReportsIdempotencyKey(t *testing.T) {
 	if got := e.Details["cluster_may_exist"]; got != true {
 		t.Fatalf("details[cluster_may_exist] = %v, want true — the POST may have been accepted", got)
 	}
-	if !strings.Contains(err.Error(), "cluster list") {
-		t.Fatalf("error = %q, want it to name 'cluster list' as the reconciliation step", err.Error())
+	if !strings.Contains(err.Error(), "database list") {
+		t.Fatalf("error = %q, want it to name 'database list' as the reconciliation step", err.Error())
 	}
 }
 
@@ -223,7 +223,7 @@ func TestClusterCreateRejectedRequestKeepsItsUpstreamError(t *testing.T) {
 		CreateCluster(mock.Anything, mock.Anything, mock.Anything).
 		Return(nil, &api.Error{HTTPStatus: 400, Code: errcode.CodeValidationFailed, Message: "unknown tier"})
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--tier", "nope")
+	err := cmdtest.Run(t, f, "database", "create", "--tier", "nope")
 	if err == nil {
 		t.Fatal("expected the rejection to propagate")
 	}
@@ -263,7 +263,7 @@ func TestClusterCreateWaitCancellation(t *testing.T) {
 func TestClusterCreateTimeoutWithoutWait(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, true)
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--timeout", "5s")
+	err := cmdtest.Run(t, f, "database", "create", "--timeout", "5s")
 	if err == nil {
 		t.Fatal("expected --timeout without --wait to be rejected")
 	}
@@ -297,7 +297,7 @@ func TestClusterCreate_ProvisionedBy_DefaultCLI(t *testing.T) {
 		})).
 		Return(&api.Cluster{ID: "c-pb"}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "create"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 }
@@ -311,7 +311,7 @@ func TestClusterCreate_ProvisionedBy_AgentMode(t *testing.T) {
 		})).
 		Return(&api.Cluster{ID: "c-agent"}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "create"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 }
@@ -336,7 +336,7 @@ func TestClusterCreateWaitTerminalStates(t *testing.T) {
 				GetClusterStatus(mock.Anything, "cid-term").
 				Return(status, nil).Once()
 
-			err := cmdtest.Run(t, f, "cluster", "create", "--wait")
+			err := cmdtest.Run(t, f, "database", "create", "--wait")
 			if err == nil {
 				t.Fatalf("status %s: expected non-nil error", status)
 			}
@@ -359,7 +359,7 @@ func TestClusterCreateWaitShortFlag(t *testing.T) {
 		GetCluster(mock.Anything, "cid-w").
 		Return(&api.Cluster{ID: "cid-w", Status: api.StatusReady}, nil).Times(1)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "-w"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "-w"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	env := cmdtest.DecodeEnvelope(t, stdout)
@@ -376,7 +376,7 @@ func TestClusterCreateWaitShortFlag(t *testing.T) {
 func TestClusterCreateAwaitFlagRemoved(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, true)
 
-	err := cmdtest.Run(t, f, "cluster", "create", "--await")
+	err := cmdtest.Run(t, f, "database", "create", "--await")
 	if err == nil {
 		t.Fatal("expected error: --await should no longer be a recognized flag")
 	}
@@ -450,7 +450,7 @@ func TestClusterCreateWaitProgressStderr(t *testing.T) {
 		GetCluster(mock.Anything, "cid-s").
 		Return(&api.Cluster{ID: "cid-s", Status: api.StatusReady, APIKey: &api.KeyInfo{Value: "k"}}, nil).Times(1)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "--wait"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "--wait"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 
@@ -499,7 +499,7 @@ func TestClusterCreateWaitTTYSpinner(t *testing.T) {
 		Return(&api.Cluster{ID: "cid-spin", Status: api.StatusReady, APIKey: &api.KeyInfo{Value: "k"}}, nil).
 		Times(1)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "--wait"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "--wait"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 
@@ -543,7 +543,7 @@ func TestClusterCreateWaitNonTTYByteCleanWithLiveTicker(t *testing.T) {
 		GetCluster(mock.Anything, "cid-ticker").
 		Return(&api.Cluster{ID: "cid-ticker", Status: api.StatusReady}, nil).Times(1)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "--wait"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "--wait"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 

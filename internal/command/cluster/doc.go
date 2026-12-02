@@ -1,2 +1,2 @@
-// Package cluster implements the `wcloud cluster` command group.
+// Package cluster implements the `wcloud database` command group.
 package cluster

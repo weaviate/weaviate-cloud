@@ -85,7 +85,7 @@ type Cluster struct {
 
 func (c *Cluster) validate() error {
 	if c.ID == "" {
-		return errors.New("carried a cluster with no id")
+		return errors.New("carried a database with no id")
 	}
 	return nil
 }
@@ -101,7 +101,7 @@ type ClusterStatusOnly struct {
 
 func (s *ClusterStatusOnly) validate() error {
 	if s.Status == "" {
-		return errors.New("carried a cluster with no status")
+		return errors.New("carried a database with no status")
 	}
 	return nil
 }

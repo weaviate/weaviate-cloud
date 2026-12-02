@@ -380,7 +380,7 @@ func TestWriteErrorEnvelopeUnconfirmedCreate(t *testing.T) {
 		}).
 		Return(nil, errors.New("transport: context deadline exceeded"))
 
-	err := cmdtest.Run(t, f, "cluster", "create")
+	err := cmdtest.Run(t, f, "database", "create")
 	if err == nil {
 		t.Fatal("expected the transport failure to propagate")
 	}
@@ -390,8 +390,8 @@ func TestWriteErrorEnvelopeUnconfirmedCreate(t *testing.T) {
 	assertMetadata(t, m, stdout.String())
 	errObj := errorObject(t, m, stdout.String())
 	msg, _ := errObj["message"].(string)
-	if !strings.Contains(msg, "wcloud cluster list") {
-		t.Errorf("error.message = %q, want it to name 'wcloud cluster list'", msg)
+	if !strings.Contains(msg, "wcloud database list") {
+		t.Errorf("error.message = %q, want it to name 'wcloud database list'", msg)
 	}
 	for _, banned := range []string{"resend", "idempotency"} {
 		if strings.Contains(msg, banned) {
