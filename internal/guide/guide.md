@@ -22,14 +22,14 @@ The Go and npm install directories are often not on `PATH`. Fixing `PATH` is the
 
 ## Sign in and create
 
-`wcloud auth login` can block for 5 minutes and `wcloud cluster create --wait` for 15. Run them with a tool timeout longer than that, or pass `--timeout` below your harness's limit. A `create --wait` that was killed is handled by the exit-1 row in the failure table: run `wcloud cluster list -o json`.
+`wcloud auth login` can block for 5 minutes and `wcloud database create --wait` for 15. Run them with a tool timeout longer than that, or pass `--timeout` below your harness's limit. A `create --wait` that was killed is handled by the exit-1 row in the failure table: run `wcloud database list -o json`.
 
 1. Run `wcloud auth whoami -o json`. Exit 0 means signed in; go to step 3. Exit 3 means sign in.
 2. Run `wcloud auth login`. Tell the user the sign-in address is printed on stderr and the browser opens by itself (`--no-launch-browser` skips only the opening). They must finish it in a browser on this machine: the redirect lands on `127.0.0.1`, so a headless or remote session cannot complete it. Login waits 5 minutes by default, changed with `--timeout`; at the deadline it exits 3 and that run's address is no longer valid.
 
    Login is never unattended: with nobody at the machine, stop and ask for a person at this machine. Do not paste the sign-in address anywhere else; it only works here.
 
-3. Run `wcloud cluster create --wait -o json`. The database name is auto-generated when `--name` is omitted. Omit `--name`; do not ask the user for a name and do not invent one. Region and tier are not choices today, so omit `--region` and `--tier` too. Tell the user provisioning takes from seconds to minutes; the command waits up to 15 minutes.
+3. Run `wcloud database create --wait -o json`. The database name is auto-generated when `--name` is omitted. Omit `--name`; do not ask the user for a name and do not invent one. Region and tier are not choices today, so omit `--region` and `--tier` too. Tell the user provisioning takes from seconds to minutes; the command waits up to 15 minutes.
 4. Check the result. Continue only if `data.status` is `READY` and `data.api_key.value` is not empty. If `data.api_key.value` is empty, the key was already shown elsewhere (`data.api_key.warning` says so): say so, send the user to https://console.weaviate.cloud to create a new key, and do not call `get` again hoping for it. Any other result, or any failure, is handled in the failure table below.
 
 ### Handover
@@ -42,7 +42,9 @@ Then ask: "Install the Weaviate agent skill so I can work with your data now? I 
 
 ## When something fails
 
-If `error.details.cluster_id` is set, the last row applies whatever the exit code, and you never run `cluster create` again.
+A database is identified by `cluster_id` in JSON output and error details.
+
+If `error.details.cluster_id` is set, the last row applies whatever the exit code, and you never run `database create` again.
 
 | Signal | What to do |
 |---|---|
@@ -52,15 +54,15 @@ If `error.details.cluster_id` is set, the last row applies whatever the exit cod
 | Exit 5, `access_restricted` | This account is not yet admitted to the CLI beta. Say so plainly, do not retry, offer no skills or MCP, and tell the user to create the free database in the console, https://console.weaviate.cloud. If they return with an endpoint and key, the handover and Continuation apply as normal. |
 | Exit 7, `quota_exceeded` | The user already has a free database. Never retry; see Free-tier limits. |
 | Exit 8, `rate_limited` | Wait `error.details.retry_after_seconds` (60 can mean longer), then repeat the same command once. |
-| `error.details.failure_stage` is `transport` | No response arrived. Tell the user `wcloud` needs outbound access to `auth.weaviate.cloud` and `api-cloud.weaviate.cloud`. Cursor's allowlist is `~/.cursor/sandbox.json` (`networkPolicy.allow`); Devin's is `~/.config/devin/config.json` (`sandbox.allowed_domains`). Never edit those files yourself. A centrally managed allowlist replaces the local one rather than merging with it, so only an administrator can change it. Signing in again does not help. If it came from `cluster create`, also follow the next row. |
-| `cluster create` exits 1 or 9, or is killed, with no `error.details.cluster_id` | The database may exist. Run `wcloud cluster list -o json` before any other attempt. It lists every database in the organisation, of every tier, with no creator, so judge by `tier` and `created_at`. A second create while the first exists returns `quota_exceeded`. If the new free database is listed, poll it as in the next row. |
-| `cluster create --wait` fails and `error.details.cluster_id` is set | The database exists; keep the id and never create again. Stop and give the user the id and the console if `error.details.terminal_status` is set, or if a poll returns `FAILED`, `DELETED`, `EXPIRED` or `SUSPENDED`. If a poll answers `auth_required`, sign in again as in step 2 first. Otherwise poll with `wcloud cluster status <id>`, never `get`, every 10 seconds (the first poll included) for at most 5 more minutes. With `-o json` its `data` is the bare status string, as in `{"data": "READY", ...}`, not `data.status`; do not probe for the shape. At `READY`, run `wcloud cluster get <id> -o json` once for the key. If the key is empty, apply step 4. Otherwise do the handover. Still not `READY` after 5 minutes: stop, and give the user the id and the console. If `error.details.last_status` is `READY` and the fetch failed, retry `get` once, then send the user to the console. A create that exits 0 without `READY` follows the same rule. |
+| `error.details.failure_stage` is `transport` | No response arrived. Tell the user `wcloud` needs outbound access to `auth.weaviate.cloud` and `api-cloud.weaviate.cloud`. Cursor's allowlist is `~/.cursor/sandbox.json` (`networkPolicy.allow`); Devin's is `~/.config/devin/config.json` (`sandbox.allowed_domains`). Never edit those files yourself. A centrally managed allowlist replaces the local one rather than merging with it, so only an administrator can change it. Signing in again does not help. If it came from `database create`, also follow the next row. |
+| `database create` exits 1 or 9, or is killed, with no `error.details.cluster_id` | The database may exist. Run `wcloud database list -o json` before any other attempt. It lists every database in the organisation, of every tier, with no creator, so judge by `tier` and `created_at`. A second create while the first exists returns `quota_exceeded`. If the new free database is listed, poll it as in the next row. |
+| `database create --wait` fails and `error.details.cluster_id` is set | The database exists; keep the id and never create again. Stop and give the user the id and the console if `error.details.terminal_status` is set, or if a poll returns `FAILED`, `DELETED`, `EXPIRED` or `SUSPENDED`. If a poll answers `auth_required`, sign in again as in step 2 first. Otherwise poll with `wcloud database status <id>`, never `get`, every 10 seconds (the first poll included) for at most 5 more minutes. With `-o json` its `data` is the bare status string, as in `{"data": "READY", ...}`, not `data.status`; do not probe for the shape. At `READY`, run `wcloud database get <id> -o json` once for the key. If the key is empty, apply step 4. Otherwise do the handover. Still not `READY` after 5 minutes: stop, and give the user the id and the console. If `error.details.last_status` is `READY` and the fetch failed, retry `get` once, then send the user to the console. A create that exits 0 without `READY` follows the same rule. |
 
 ## Free-tier limits
 
 A free database holds one collection and 100,000 objects, with three tenants per multi-tenant collection. Its only vector index is `hfresh`. It runs on AWS in `eu-central-1` only, with no backups and no high availability. A second collection is refused by the database with HTTP 429 `USAGE_LIMIT_EXCEEDED`, which is not `quota_exceeded`.
 
-There is one free database per user, counted across every organisation the user belongs to. A suspended database counts; deleted and expired ones do not, and neither does a free database a colleague made in the same organisation. So `quota_exceeded` beside an empty `wcloud cluster list` is consistent: the blocking database is in another organisation, so do not try to debug it. Send the user to https://console.weaviate.cloud.
+There is one free database per user, counted across every organisation the user belongs to. A suspended database counts; deleted and expired ones do not, and neither does a free database a colleague made in the same organisation. So `quota_exceeded` beside an empty `wcloud database list` is consistent: the blocking database is in another organisation, so do not try to debug it. Send the user to https://console.weaviate.cloud.
 
 The one collection is the user's only one. Never create a collection, or load example data, without asking the user what it should hold. When loading example data, always cap the row count.
 

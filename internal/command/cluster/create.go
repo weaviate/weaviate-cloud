@@ -91,7 +91,7 @@ func createFailure(idempotencyKey string, cause error) error {
 	}
 	return detailedFailure(
 		map[string]any{"idempotency_key": idempotencyKey, "cluster_may_exist": true},
-		"could not confirm whether the database was created; run 'wcloud cluster list' before retrying",
+		"could not confirm whether the database was created; run 'wcloud database list' before retrying",
 		fmt.Errorf("create database: %w", cause),
 	)
 }

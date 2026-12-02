@@ -20,7 +20,7 @@ func TestClusterList(t *testing.T) {
 	f, apiMock, stdout := cmdtest.NewFactory(t, true)
 	apiMock.EXPECT().ListClusters(mock.Anything).Return([]api.Cluster{{}, {}}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "list"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "list"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	env := cmdtest.DecodeEnvelope(t, stdout)
@@ -46,7 +46,7 @@ func TestClusterCreate(t *testing.T) {
 		CreateCluster(mock.Anything, matchReq, withKey).
 		Return(&api.Cluster{ID: "cid-1"}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "create",
+	if err := cmdtest.Run(t, f, "database", "create",
 		"--name", "c1", "--region", "us-east1", "--tier", "free"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -70,7 +70,7 @@ func TestClusterCreateNoFlags(t *testing.T) {
 		CreateCluster(mock.Anything, emptyReq, mock.Anything).
 		Return(&api.Cluster{ID: "cid-2"}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "create"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	if cmdtest.DecodeEnvelope(t, stdout).Data == nil {
@@ -88,7 +88,7 @@ func TestClusterCreateNameOnly(t *testing.T) {
 		CreateCluster(mock.Anything, nameOnly, mock.Anything).
 		Return(&api.Cluster{ID: "cid-3"}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "create", "--name", "c1"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "create", "--name", "c1"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	if cmdtest.DecodeEnvelope(t, stdout).Data == nil {
@@ -101,7 +101,7 @@ func TestClusterGet(t *testing.T) {
 	f, apiMock, stdout := cmdtest.NewFactory(t, true)
 	apiMock.EXPECT().GetCluster(mock.Anything, "cid-1").Return(&api.Cluster{}, nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "get", "cid-1"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "get", "cid-1"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	env := cmdtest.DecodeEnvelope(t, stdout)
@@ -115,7 +115,7 @@ func TestClusterStatus(t *testing.T) {
 	f, apiMock, stdout := cmdtest.NewFactory(t, true)
 	apiMock.EXPECT().GetClusterStatus(mock.Anything, "cid-1").Return(api.ClusterStatus("RUNNING"), nil)
 
-	if err := cmdtest.Run(t, f, "cluster", "status", "cid-1"); err != nil {
+	if err := cmdtest.Run(t, f, "database", "status", "cid-1"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
 	env := cmdtest.DecodeEnvelope(t, stdout)
@@ -131,7 +131,7 @@ func TestClusterStatus(t *testing.T) {
 //nolint:paralleltest // t.Setenv via cmdtest.NewFactory; incompatible with t.Parallel
 func TestClusterListNotAuthenticated(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, false)
-	err := cmdtest.Run(t, f, "cluster", "list")
+	err := cmdtest.Run(t, f, "database", "list")
 	var e *errcode.Error
 	if !errors.As(err, &e) || e.Code != errcode.CodeAuthRequired {
 		t.Fatalf("err = %v, want CodeAuthRequired", err)
@@ -143,7 +143,7 @@ func TestClusterGetAPIError(t *testing.T) {
 	f, apiMock, _ := cmdtest.NewFactory(t, true)
 	apiMock.EXPECT().GetCluster(mock.Anything, "cid-1").Return(nil, errors.New("boom"))
 
-	if err := cmdtest.Run(t, f, "cluster", "get", "cid-1"); err == nil {
+	if err := cmdtest.Run(t, f, "database", "get", "cid-1"); err == nil {
 		t.Fatal("expected error from API failure")
 	}
 }
@@ -151,7 +151,7 @@ func TestClusterGetAPIError(t *testing.T) {
 //nolint:paralleltest // t.Setenv via cmdtest.NewFactory; incompatible with t.Parallel
 func TestClusterGetRequiresID(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, true)
-	if err := cmdtest.Run(t, f, "cluster", "get"); err == nil {
+	if err := cmdtest.Run(t, f, "database", "get"); err == nil {
 		t.Fatal("expected error: get requires a cluster id")
 	}
 }
@@ -159,7 +159,7 @@ func TestClusterGetRequiresID(t *testing.T) {
 //nolint:paralleltest // t.Setenv via cmdtest.NewFactory; incompatible with t.Parallel
 func TestClusterStatusNoArgs_UsageError(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, true)
-	err := cmdtest.Run(t, f, "cluster", "status") // no cluster ID
+	err := cmdtest.Run(t, f, "database", "status") // no cluster ID
 	if err == nil {
 		t.Fatal("expected an error for missing cluster ID")
 	}
@@ -178,7 +178,7 @@ func TestClusterGetBadID_StillClusterNotFound(t *testing.T) {
 	apiMock.EXPECT().GetCluster(mock.Anything, "nonexistent-cluster-id").
 		Return(nil, &api.Error{Code: errcode.CodeClusterNotFound, Message: "no such cluster"})
 
-	err := cmdtest.Run(t, f, "cluster", "get", "nonexistent-cluster-id")
+	err := cmdtest.Run(t, f, "database", "get", "nonexistent-cluster-id")
 	if err == nil {
 		t.Fatal("expected an error for a nonexistent cluster")
 	}
@@ -192,7 +192,7 @@ func TestClusterGetBadID_StillClusterNotFound(t *testing.T) {
 //nolint:paralleltest // t.Setenv via cmdtest.NewFactory; incompatible with t.Parallel
 func TestClusterGetNoArgs_UsageError(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, true)
-	err := cmdtest.Run(t, f, "cluster", "get") // no cluster ID
+	err := cmdtest.Run(t, f, "database", "get") // no cluster ID
 	if err == nil {
 		t.Fatal("expected an error for missing cluster ID")
 	}
@@ -213,7 +213,7 @@ func TestClusterListTextOutput(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "list"})
+	root.SetArgs([]string{"--output", "text", "database", "list"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -237,7 +237,7 @@ func TestClusterGetTextOutput(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "get", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "get", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -259,7 +259,7 @@ func TestClusterGetTextOutput_ShowsStatusReason(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "get", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "get", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -278,7 +278,7 @@ func TestClusterGetTextOutput_OmitsEmptyAPIKey(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "get", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "get", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -297,7 +297,7 @@ func TestClusterGetTextOutput_ShowsPopulatedAPIKey(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "get", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "get", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -328,7 +328,7 @@ func TestClusterStatusTextOutputSanitizesEscapeSequences(t *testing.T) {
 	apiMock.EXPECT().GetClusterStatus(mock.Anything, "cid-1").Return(malicious, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "status", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "status", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -350,7 +350,7 @@ func TestClusterGetTextOutputSanitizesEscapeSequences(t *testing.T) {
 	}, nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "get", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "get", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
@@ -369,7 +369,7 @@ func TestClusterStatusTextOutput(t *testing.T) {
 	apiMock.EXPECT().GetClusterStatus(mock.Anything, "cid-1").Return(api.ClusterStatus("RUNNING"), nil)
 
 	root := cli.NewRootCmd(f)
-	root.SetArgs([]string{"--output", "text", "cluster", "status", "cid-1"})
+	root.SetArgs([]string{"--output", "text", "database", "status", "cid-1"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("execute: %v", err)
 	}

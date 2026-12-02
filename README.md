@@ -88,13 +88,13 @@ Expected output: `Verified OK`
 ```
 wcloud auth login                       # sign in through the browser
 wcloud region list                      # pick a region
-wcloud cluster create --wait            # create a database and wait for it
+wcloud database create --wait            # create a database and wait for it
 ```
 
-`cluster create --wait` blocks until the database is ready (up to 15 minutes by default) and
+`database create --wait` blocks until the database is ready (up to 15 minutes by default) and
 prints the database details together with a **one-time API key**. That key is shown once and is
 stored nowhere by the CLI, so capture it there and then. Without `--wait`, poll
-`wcloud cluster status <id>` until it reports `READY`, then run `wcloud cluster get <id>` for
+`wcloud database status <id>` until it reports `READY`, then run `wcloud database get <id>` for
 the key.
 
 The free tier allows one database per account and one collection per database.
@@ -124,10 +124,10 @@ Credentials are cached on disk with `0600` permissions.
 | `wcloud auth login` | Sign in through the browser and cache credentials |
 | `wcloud auth logout` | Revoke and forget the cached credentials |
 | `wcloud auth whoami` | Show the identity behind the current session |
-| `wcloud cluster create` | Create a database (`--name`, `--region`, `--tier`, `--wait`, `--timeout`) |
-| `wcloud cluster list` | List the databases in your organisation |
-| `wcloud cluster get <id>` | Fetch one database, including the one-time API key on first read |
-| `wcloud cluster status <id>` | Fetch a database's lifecycle status |
+| `wcloud database create` | Create a database (`--name`, `--region`, `--tier`, `--wait`, `--timeout`) |
+| `wcloud database list` | List the databases in your organisation |
+| `wcloud database get <id>` | Fetch one database, including the one-time API key on first read |
+| `wcloud database status <id>` | Fetch a database's lifecycle status |
 | `wcloud region list` | List available regions |
 | `wcloud skill install` | Install the wcloud agent skill into coding harnesses |
 | `wcloud guide` | Print the full agent guide as Markdown |

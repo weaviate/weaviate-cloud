@@ -12,7 +12,7 @@ import (
 func TestClusterGetNotAuthenticated(t *testing.T) {
 	f, _, _ := cmdtest.NewFactory(t, false)
 
-	err := cmdtest.Run(t, f, "cluster", "get", "cid-1")
+	err := cmdtest.Run(t, f, "database", "get", "cid-1")
 	var e *errcode.Error
 	if !errors.As(err, &e) || e.Code != errcode.CodeAuthRequired {
 		t.Fatalf("err = %v, want CodeAuthRequired", err)

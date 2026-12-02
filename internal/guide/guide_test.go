@@ -55,7 +55,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 		{"login escalation", "ask for a person at this machine"},
 		{"login never unattended", "Login is never unattended"},
 
-		{"create command", "wcloud cluster create --wait -o json"},
+		{"create command", "wcloud database create --wait -o json"},
 		{"create waits 15 minutes", "waits up to 15 minutes"},
 		{"create takes seconds to minutes", "seconds to minutes"},
 
@@ -69,8 +69,8 @@ func TestGuideRequiredPhrases(t *testing.T) {
 		{"no wider task before the answer", "do none of the user's wider task"},
 		{"continuation question", "Install the Weaviate agent skill so I can work with your data now?"},
 
-		{"poll with status never get", "poll with `wcloud cluster status <id>`, never `get`"},
-		{"list before another attempt", "wcloud cluster list -o json"},
+		{"poll with status never get", "poll with `wcloud database status <id>`, never `get`"},
+		{"list before another attempt", "wcloud database list -o json"},
 		{"cluster id row takes precedence", "the last row applies whatever the exit code"},
 		{"unscoped create row", "or is killed, with no `error.details.cluster_id`"},
 		{"manual poll stops on a terminal status", "if a poll returns `FAILED`, `DELETED`, `EXPIRED` or `SUSPENDED`"},
@@ -155,9 +155,9 @@ func TestGuideRejectedPhrases(t *testing.T) {
 		"the command blocks until the oauth callback is received",
 		"it blocks until the callback arrives or the command is cancelled",
 		"the command blocks until cancelled",
-		"wcloud cluster delete",
-		"wcloud cluster unsuspend",
-		"wcloud cluster wake",
+		"wcloud database delete",
+		"wcloud database unsuspend",
+		"wcloud database wake",
 		"typically takes a few minutes",
 		"/weaviate:quickstart",
 		"idempotency",
