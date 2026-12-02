@@ -16,7 +16,7 @@ Run `command -v wcloud`. If it prints nothing, install with whichever of these s
 
 - Homebrew: `brew install weaviate/tap/weaviate-cloud`
 - npm: `npm install -g weaviate-cloud` (Windows support is best effort)
-- Go 1.26.9 or newer: `go install github.com/weaviate/weaviate-cloud/cmd/wcloud@latest`
+- Go 1.26.11 or newer: `go install github.com/weaviate/weaviate-cloud/cmd/wcloud@latest`
 
 The Go and npm install directories are often not on `PATH`. Fixing `PATH` is the user's job; tell them if `wcloud version` still fails.
 
