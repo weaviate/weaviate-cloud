@@ -56,6 +56,7 @@ func TestGuideRequiredPhrases(t *testing.T) {
 		{"login never unattended", "Login is never unattended"},
 
 		{"create command", "wcloud database create --wait -o json"},
+		{"database id is the cluster_id", "A database's `id` in JSON output is the `cluster_id` in error details."},
 		{"create waits 15 minutes", "waits up to 15 minutes"},
 		{"create takes seconds to minutes", "seconds to minutes"},
 
@@ -155,6 +156,7 @@ func TestGuideRejectedPhrases(t *testing.T) {
 		"the command blocks until the oauth callback is received",
 		"it blocks until the callback arrives or the command is cancelled",
 		"the command blocks until cancelled",
+		"wcloud cluster ",
 		"wcloud database delete",
 		"wcloud database unsuspend",
 		"wcloud database wake",

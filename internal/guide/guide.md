@@ -42,7 +42,7 @@ Then ask: "Install the Weaviate agent skill so I can work with your data now? I 
 
 ## When something fails
 
-A database is identified by `cluster_id` in JSON output and error details.
+A database's `id` in JSON output is the `cluster_id` in error details.
 
 If `error.details.cluster_id` is set, the last row applies whatever the exit code, and you never run `database create` again.
 

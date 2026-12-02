@@ -88,7 +88,7 @@ Expected output: `Verified OK`
 ```
 wcloud auth login                       # sign in through the browser
 wcloud region list                      # pick a region
-wcloud database create --wait            # create a database and wait for it
+wcloud database create --wait           # create a database and wait for it
 ```
 
 `database create --wait` blocks until the database is ready (up to 15 minutes by default) and
@@ -105,7 +105,7 @@ The free tier allows one database per account and one collection per database.
 variable.
 
 ```
-wcloud auth login     # OAuth 2.0 authorization code + PKCE, 127.0.0.1 loopback redirect
+wcloud auth login                       # OAuth 2.0 authorization code + PKCE, 127.0.0.1 loopback redirect
 wcloud auth whoami    # show the current identity
 wcloud auth logout    # revoke and forget the local credentials
 ```
@@ -134,6 +134,7 @@ Credentials are cached on disk with `0600` permissions.
 | `wcloud version` | Print version, commit and Go version |
 
 `wcloud login` is an alias for `wcloud auth login`.
+`wcloud cluster` is an alias for `wcloud database`, so existing scripts keep working.
 
 Global flags: `--output {auto,json,text}` (`-o`) and `--verbose` (`-v`). The default, `auto`,
 prints text when a human is likely to be reading (stdout is a terminal, `CI` is unset and
