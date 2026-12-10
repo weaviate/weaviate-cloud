@@ -39,8 +39,9 @@ jobs:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
       - name: Run GoReleaser
-        run: goreleaser release --clean ${{ steps.gr-flags.outputs.extra }}
+        run: goreleaser release --clean ${GR_EXTRA_FLAGS:+"$GR_EXTRA_FLAGS"}
         env:
+          GR_EXTRA_FLAGS: ${{ steps.gr-flags.outputs.extra }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           # WHY: goreleaser resolves the tag to release by checking this env var
@@ -52,12 +53,13 @@ jobs:
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
 
       - name: Stage npm platform packages
-        run: scripts/npm-publish.sh "${{ github.ref_name }}" stage
+        run: scripts/npm-publish.sh "$TAG" stage
+        env:
+          TAG: ${{ github.ref_name }}
 
       - name: Flip release visibility
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
           VERSION="${TAG#v}"
 
           # npm first: the one irreversible action (a published version can never be
@@ -72,7 +74,7 @@ jobs:
           # are not downloadable while the release is a draft, so GitHub must go
           # public before the formula can be merged. Setting draft=false on an
           # already-public release is a no-op, so this is safe to retry too.
-          gh release edit "$TAG" --draft=false --repo "${{ github.repository }}"
+          gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
 
           case "$VERSION" in
             *-*)
@@ -80,17 +82,28 @@ jobs:
               ;;
             *)
               if [ -n "${HOMEBREW_TAP_TOKEN}" ]; then
-                PR_NUMBER=$(GH_TOKEN="$HOMEBREW_TAP_TOKEN" gh pr list --repo weaviate/homebrew-tap --head "weaviate-cloud-${VERSION}" --state open --json number --jq '.[0].number')
-                if [ -z "$PR_NUMBER" ]; then
-                  MERGED_NUMBER=$(GH_TOKEN="$HOMEBREW_TAP_TOKEN" gh pr list --repo weaviate/homebrew-tap --head "weaviate-cloud-${VERSION}" --state merged --json number --jq '.[0].number')
+                BRANCH="weaviate-cloud-${VERSION}"
+                # WHY: --head matches the branch name from any fork, and the tap accepts fork
+                # PRs, so only a PR whose head lives in the tap repo itself can be ours.
+                tap_prs() {
+                  GH_TOKEN="$HOMEBREW_TAP_TOKEN" gh pr list --repo weaviate/homebrew-tap --head "$BRANCH" --state "$1" \
+                    --json number,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .number'
+                }
+                PR_NUMBERS=$(tap_prs open)
+                OPEN_COUNT=$(printf '%s' "$PR_NUMBERS" | grep -c . || true)
+                if [ "$OPEN_COUNT" -gt 1 ]; then
+                  echo "flip: expected exactly one open homebrew formula pr for ${BRANCH}, found ${OPEN_COUNT}" >&2
+                  exit 1
+                elif [ "$OPEN_COUNT" -eq 0 ]; then
+                  MERGED_NUMBER=$(tap_prs merged | head -n 1)
                   if [ -n "$MERGED_NUMBER" ]; then
-                    echo "flip: homebrew formula pr for weaviate-cloud-${VERSION} already merged, skipping" >&2
+                    echo "flip: homebrew formula pr for ${BRANCH} already merged, skipping" >&2
                   else
-                    echo "flip: no open homebrew formula pr found for weaviate-cloud-${VERSION}" >&2
+                    echo "flip: no open homebrew formula pr found for ${BRANCH}" >&2
                     exit 1
                   fi
                 else
-                  GH_TOKEN="$HOMEBREW_TAP_TOKEN" gh pr merge "$PR_NUMBER" --repo weaviate/homebrew-tap --auto --squash
+                  GH_TOKEN="$HOMEBREW_TAP_TOKEN" gh pr merge "$PR_NUMBERS" --repo weaviate/homebrew-tap --auto --squash
                 fi
               else
                 echo "flip: HOMEBREW_TAP_TOKEN not set — homebrew formula was never staged, skipping merge" >&2
@@ -98,10 +111,13 @@ jobs:
               ;;
           esac
         env:
+          TAG: ${{ github.ref_name }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
       - name: Report incomplete flip
         if: failure()
         run: |
-          echo "::error::release flip for ${{ github.ref_name }} did not finish — re-run this job. The npm publish, github undraft and homebrew merge steps each skip work that already succeeded, so retrying is safe."
+          echo "::error::release flip for ${TAG} did not finish — re-run this job. The npm publish, github undraft and homebrew merge steps each skip work that already succeeded, so retrying is safe."
+        env:
+          TAG: ${{ github.ref_name }}
