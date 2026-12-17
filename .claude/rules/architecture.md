@@ -27,7 +27,7 @@ internal/
 
 The nouns are `auth`, `cluster` (the `database` command), `region`, `skill` and `profile`. The user-facing noun for clusters is `database`; the directory and the Go package kept the name `cluster`, and `cluster` still works as an alias.
 
-`internal/cmdtest/` imports `cli`, `auth` and `config`, so no other package may import it. `internal/allowlist/` has `loopback_dev.go` and `loopback_release.go`, chosen by the `wcloud_dev` build tag. `NewPermissiveForTesting` is blocked outside tests by a `forbidigo` rule in `.golangci.yml`.
+`internal/cmdtest/` imports `cli`, `auth` and `config`, so no non-test package may import it: that would be an import cycle. Test files in other packages do import it. `internal/allowlist/` has `loopback_dev.go` and `loopback_release.go`, chosen by the `wcloud_dev` build tag. `NewPermissiveForTesting` is blocked outside tests by a `forbidigo` rule in `.golangci.yml`.
 
 ## Pattern
 
@@ -35,7 +35,7 @@ The layout follows flyctl and the GitHub CLI: a factory carries shared dependenc
 
 ## Dependency rules
 
-- `cmd/wcloud/main.go` wires the factory and the root command and holds no logic.
+- `cmd/wcloud/main.go` wires the factory and the root command and holds no business logic.
 - `internal/command/<noun>/` depends on `factory`, `output` and `errcode`. Commands reach the API and auth through `f.NewAPIClient` and `f.Auth` and never build clients themselves.
 - `internal/api/` knows nothing about cobra or output formatting.
 - `internal/auth/` has no cobra imports. It implements the authorization-code flow with PKCE; do not describe it as a device flow.

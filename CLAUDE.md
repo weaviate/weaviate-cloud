@@ -2,7 +2,7 @@
 
 `wcloud` is the Weaviate Cloud command-line tool, a thin hand-written HTTP client over the Weaviate Cloud API (`github.com/weaviate/weaviate-cloud`, MIT). It is built to be driven by coding agents: JSON output is the contract, and `wcloud guide` prints the agent guide.
 
-This repository is public. Code, comments, commits, branch names and pull requests carry no tracker ids, internal hostnames or colleague names.
+This repository is public. Code, comments, commits, branch names and pull requests carry no internal hostnames or colleague names.
 
 ## Commands
 
@@ -26,12 +26,12 @@ CI also runs `go vet ./...`, `go test -race ./...` and `go test -tags wcloud_dev
 
 ## Adding a command
 
-1. Verb file and registration as above. A new noun is added in `internal/cli/root.go`.
+1. Verb file and registration as above. A new noun gets a `doc.go` like the other nouns, is added in `internal/cli/root.go`, and is added to the hand-written tables in `internal/cli/root_test.go` (`groupsWithoutVerb` and the argument-error cases).
 2. A new API call is a method in `internal/api/<noun>.go` and a line in the `factory.APIClient` interface (`internal/factory/factory.go`). Run `make mocks` and commit the changed `internal/factory/mocks/APIClient.go`.
 3. Test it with `cmdtest.NewFactory` (`internal/cmdtest/cmdtest.go`), which returns a factory wired to the generated mock.
-4. Update `internal/guide/guide.md`. It is printed by `wcloud guide` and is the body of every installed skill, and its tests fail on a missing phrase. See `.claude/rules/guide.md` before editing it.
+4. If a step of the guide's flow uses the command, update `internal/guide/guide.md`. It is printed by `wcloud guide` and is the body of every installed skill, and its tests fail on a missing phrase. See `.claude/rules/guide.md` before editing it.
 5. Add the command to the Commands table in `README.md`.
-6. A new error code also changes `internal/errcode/codes.go` (the constant and `exitForCode`), the exit-code table in `README.md` and the exit-code line in `internal/guide/guide.md`.
+6. A new error code also changes `internal/errcode/codes.go` (the constant and `exitForCode`), the exit-code table in `README.md` the exit-code line in `internal/guide/guide.md`, and its failure table if the agent should act differently.
 7. A new endpoint is a backend change first. The CLI mirrors what the backend API offers.
 
 ## Forbidden
@@ -41,7 +41,7 @@ CI also runs `go vet ./...`, `go test -race ./...` and `go test -tags wcloud_dev
 - No viper. Config is hand-written.
 - The global flags are exactly `--output` and `--verbose`. Do not add `--endpoint`, `--api-version`, `--no-color` or `--yes`. `--quiet` was removed after it shipped doing nothing; do not bring it back without a defined suppression policy.
 - No ports-and-adapters layers. This is a flyctl-style tool: shared dependencies come through the factory.
-- Flags forward input untouched. The API validates and answers with a frozen error code; local checks cover flag combinations only (`--timeout` needs `--wait`).
+- `database create` passes `--name`, `--region` and `--tier` to the API unchanged. The API validates and answers with a frozen error code; the only local check there is that `--timeout` needs `--wait`.
 - A code the API does not list never goes in `internal/errcode/`. The error codes are a public contract.
 - The hidden `wcloud profile` command group is intentional and shipped. Do not remove it.
 - No `//nolint` without an inline reason; fix the code first.
@@ -49,7 +49,9 @@ CI also runs `go vet ./...`, `go test -race ./...` and `go test -tags wcloud_dev
 
 ## Git
 
-Commits are `<type>: <summary>` or `<type>(<scope>): <summary>`, lowercase, under 72 characters. Types are `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `ci`, and `!` marks a breaking change. The scope is a component name or a GitHub issue number. Branches are `<type>/<short-description>`. Changes reach `main` by pull request, squash-merged. The changelog is generated from commit messages, and commits of type `docs`, `test` and `chore` are left out of it.
+Commits are `<type>: <summary>` or `<type>(<scope>): <summary>`, lowercase, under 72 characters, no trailing period. Types are `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `ci`, and `!` marks a breaking change. The scope is optional: a component name or a GitHub issue number. Branches are `<type>/<short-description>`. Never commit directly to `main`, force-push it, or commit `.env` files. A pull request title follows the commit format, because the squash-merge uses it, and its description follows `.github/pull_request_template.md`. One pull request per change, no stacked ones.
+
+The changelog is generated from commit messages. A subject that starts with `docs:`, `test:` or `chore:` is left out; one with a scope or a `!` (`docs(guide):`, `chore!:`) is not.
 
 ## Go conventions
 

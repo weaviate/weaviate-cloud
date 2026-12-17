@@ -34,7 +34,7 @@ Read `CLAUDE.md` and each file in `.claude/rules/` whose `paths` match a changed
 - **Words.** Comments give a reason the code cannot show. Comments, messages and interface text read as a person would say them.
 - **Scope.** Anything nobody asked for.
 
-Then run the lint, type check and test commands that `CLAUDE.md` lists for a finished change.
+Then run the type check, lint and tests that `CLAUDE.md` lists, in a form that rewrites nothing. If the repository's command fixes files as it goes, run the tool behind it without the fix option.
 
 ## 4. Report
 
