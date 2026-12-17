@@ -26,7 +26,7 @@ Read `CLAUDE.md` and each file in `.claude/rules/` whose `paths` match a changed
 
 - **Leftovers.** Code the change made dead, unused parameters, files that do not belong, commented-out code, debug output.
 - **Reuse.** For each new component, hook, helper, type or constant, search the repository for one that already does the job. Name what you searched for and what you found.
-- **Sharing.** Something new that two places use belongs in the repository's shared folder. Something used once does not.
+- **Sharing.** Something new that two places use belongs in the repository's shared folder. A new component or helper that knows nothing about its feature, such as a badge, a picker or a formatter, is flagged as a candidate for it even with one caller, so a person can decide.
 - **Simplicity.** An abstraction with one caller, an option nobody sets, a check for a case that cannot happen.
 - **Placement.** Each new file is where the rules say it goes.
 - **Checklists.** If `CLAUDE.md` or a rule lists the places a change like this must touch, go through the list.
