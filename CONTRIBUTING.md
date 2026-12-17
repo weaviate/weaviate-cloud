@@ -38,6 +38,7 @@ Run the underlying commands directly when you want narrower scope:
 ```
 go test ./internal/auth/...          # one package
 go test -race ./...                  # what CI runs
+go test -tags wcloud_dev ./...       # developer build, also run by CI
 go vet ./...
 golangci-lint run --timeout=5m
 ```
@@ -51,7 +52,7 @@ go build -o wcloud ./cmd/wcloud
 
 ## Before you open a pull request
 
-CI runs lint, `go vet`, `go build`, `go test -race`, a cross-platform build and vet matrix
+CI runs lint, `go vet`, `go build`, `go test -race`, `go test -tags wcloud_dev`, a cross-platform build and vet matrix
 (Linux, macOS and Windows on amd64 and arm64), and `govulncheck`, on every push to `main` and
 every pull request. Run the equivalents locally first; a red pipeline is slower than a local
 loop.
