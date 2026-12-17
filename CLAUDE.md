@@ -26,12 +26,12 @@ CI also runs `go vet ./...`, `go test -race ./...` and `go test -tags wcloud_dev
 
 ## Adding a command
 
-1. Verb file and registration as above. A new noun gets a `doc.go` like the other nouns, is added in `internal/cli/root.go`, and is added to the hand-written tables in `internal/cli/root_test.go` (`groupsWithoutVerb` and the argument-error cases).
+1. Verb file and registration as above. A new noun gets a `doc.go` (most nouns have one), is added in `internal/cli/root.go`, and is added to the hand-written tables in `internal/cli/root_test.go` (`groupsWithoutVerb` and the argument-error cases).
 2. A new API call is a method in `internal/api/<noun>.go` and a line in the `factory.APIClient` interface (`internal/factory/factory.go`). Run `make mocks` and commit the changed `internal/factory/mocks/APIClient.go`.
 3. Test it with `cmdtest.NewFactory` (`internal/cmdtest/cmdtest.go`), which returns a factory wired to the generated mock.
 4. If a step of the guide's flow uses the command, update `internal/guide/guide.md`. It is printed by `wcloud guide` and is the body of every installed skill, and its tests fail on a missing phrase. See `.claude/rules/guide.md` before editing it.
 5. Add the command to the Commands table in `README.md`.
-6. A new error code also changes `internal/errcode/codes.go` (the constant and `exitForCode`), the exit-code table in `README.md` the exit-code line in `internal/guide/guide.md`, and its failure table if the agent should act differently.
+6. A new error code also changes `internal/errcode/codes.go` (the constant and `exitForCode`), the exit-code table in `README.md`, the exit-code line in `internal/guide/guide.md`, and its failure table if the agent should act differently.
 7. A new endpoint is a backend change first. The CLI mirrors what the backend API offers.
 
 ## Forbidden
