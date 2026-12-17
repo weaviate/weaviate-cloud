@@ -73,4 +73,4 @@ The changelog is generated from commit messages. A subject that starts with `doc
 
 ## Before the pull request
 
-Run the `wcs-code-review` skill once, when the work is finished. It reads the diff against this repository's rules, changes nothing and returns a list of flags. If your setup has its own reviewer, give it `.claude/skills/wcs-code-review/SKILL.md` to work from. For a finished change run `make lint`, `go vet ./...` and `go test -race ./...`.
+The last step of a code change is the `wcs-code-review` skill. Run it yourself, once, before you report the work as done, even if some checks could not run. It changes no file and returns a list of flags: fix the ones your change caused and put the rest in your report. Skip it only if another agent reviews your work; that agent then works from `.claude/skills/wcs-code-review/SKILL.md`. For a finished change run `make lint`, `go vet ./...` and `go test -race ./...`.
