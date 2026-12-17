@@ -5,7 +5,7 @@ description: Checks a finished change against this repository's own rules before
 
 # Review a change against this repository's rules
 
-This review reads and reports. It changes no file, posts nothing and starts nothing else.
+This review reads and reports. It changes no file, posts nothing and starts no other agent.
 
 ## 1. Read the change
 
