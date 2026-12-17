@@ -45,11 +45,14 @@ CI also runs `go vet ./...`, `go test -race ./...` and `go test -tags wcloud_dev
 - A code the API does not list never goes in `internal/errcode/`. The error codes are a public contract.
 - The hidden `wcloud profile` command group is intentional and shipped. Do not remove it.
 - No `//nolint` without an inline reason; fix the code first.
+- Secrets here are the OAuth tokens in `credentials*.json` under `os.UserConfigDir()/wcloud/`, the sign-in code, the PKCE verifier and the one-time database API key. None goes into a fixture, commit, issue or pull request; tests use fake values such as `AT`.
 - Do not add a commit co-author line for any AI tool, and never use `--no-verify`.
 
 ## Git
 
 Commits are `<type>: <summary>` or `<type>(<scope>): <summary>`, lowercase, under 72 characters, no trailing period. Types are `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `ci`, and `!` marks a breaking change. The scope is optional: a component name or a GitHub issue number. Branches are `<type>/<short-description>`. Never commit directly to `main`, force-push it, or commit `.env` files. A pull request title follows the commit format, because the squash-merge uses it, and its description follows `.github/pull_request_template.md`. One pull request per change, no stacked ones.
+
+A pushed tag that starts with `v` releases the tagged commit: it starts `.github/workflows/release.yml` and is at once a Go module version. Never create, move or push a git tag unless the person asked for that release. Decisions that cannot be undone, such as a publish, a deletion or a force-push, are the person's to make.
 
 The changelog is generated from commit messages. A subject that starts with `docs:`, `test:` or `chore:` is left out; one with a scope or a `!` (`docs(guide):`, `chore!:`) is not.
 
@@ -58,7 +61,7 @@ The changelog is generated from commit messages. A subject that starts with `doc
 - `fmt.Errorf("...: %w", err)` adds context; do not invent fallbacks for errors that should propagate.
 - Imports are grouped standard library, third party, then `github.com/weaviate/weaviate-cloud` (`goimports`, enforced by lint).
 - Every outgoing HTTP call has a timeout, and response bodies are closed.
-- Mocks come from `make mocks` and are never edited by hand.
+- `error.message` carries the error chain in the JSON envelope and `--verbose` prints response text, and users paste both into issues. No error or verbose line carries a token, API key, sign-in code, PKCE verifier, request form or token-endpoint success body.
 - A `//nolint` carries its reason, and is not a way past a complexity limit.
 
 ## How we write code here
@@ -69,7 +72,7 @@ The changelog is generated from commit messages. A subject that starts with `doc
 - A comment gives a reason the code cannot show, in one plain sentence. Comments that describe the code are removed in review.
 - Comments, messages and pull requests read as you would say them to a colleague. A description is two to five sentences.
 - One intent per pull request, with tests sized to the nearest similar feature.
-- New feature flags and changes to a public contract are agreed with the maintainers first.
+- New feature flags, OAuth scopes (`defaultScope` in `internal/auth/urls.go`) and changes to a public contract are agreed with the maintainers first; a scope added there is requested at every user's next sign-in.
 
 ## Before the pull request
 

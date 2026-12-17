@@ -8,7 +8,7 @@ paths:
 
 # How a release happens
 
-Pushing a tag that starts with `v`, for example `v0.2.0`, starts `.github/workflows/release.yml`. Do not create or push one.
+A pushed tag that starts with `v`, for example `v0.2.0`, releases the tagged commit: it starts `.github/workflows/release.yml` and is at once a Go module version. Never create, move or push one unless the person asked for that release.
 
 The workflow, in order:
 

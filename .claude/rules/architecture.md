@@ -27,7 +27,7 @@ internal/
 
 The nouns are `auth`, `cluster` (the `database` command), `region`, `skill` and `profile`. The user-facing noun for clusters is `database`; the directory and the Go package kept the name `cluster`, and `cluster` still works as an alias.
 
-`internal/cmdtest/` imports `cli`, `auth` and `config`, so no non-test package may import it: that would be an import cycle. Test files in other packages do import it. `internal/allowlist/` has `loopback_dev.go` and `loopback_release.go`, chosen by the `wcloud_dev` build tag. `NewPermissiveForTesting` is blocked outside tests by a `forbidigo` rule in `.golangci.yml`.
+`internal/cmdtest/` imports `cli`, `auth` and `config`, so no non-test package may import it: that would be an import cycle. Test files in other packages do import it. `internal/allowlist/` has `loopback_dev.go` and `loopback_release.go`, chosen by the `wcloud_dev` build tag. OAuth tokens go only over https to the API or sign-in host: `allowlist.Policy.Check` runs on the URL and on every redirect, as in `internal/api/client.go`, and a new call that carries a credential does the same. `NewPermissiveForTesting` is for tests only; never silence its `forbidigo` rule in `.golangci.yml`, and never ship a `wcloud_dev` build.
 
 ## Pattern
 
